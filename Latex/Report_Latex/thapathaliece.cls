@@ -231,7 +231,7 @@
 \setkomafont{chapterentry}{\normalfont\bfseries}
 \setkomafont{chapterentrydots}{\normalfont\bfseries}
 \KOMAoptions{chapterentrydots=true}
-\setcounter{tocdepth}{1}
+\setcounter{tocdepth}{2}
 \setcounter{secnumdepth}{2}
 
 % ============================================================

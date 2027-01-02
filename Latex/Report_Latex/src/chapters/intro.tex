@@ -1,21 +1,48 @@
 \chapter{Introduction}
-
-\noindent\textbf{CHAPTER GUIDE:} Purpose: set context, define the problem, and state objectives + scope. Must include: Background, Problem statement, Objectives, Scope and limitations. How to write: mention domain + current approaches; quantify gaps with metrics. LaTeX: Cite with cite key, reference figures and tables. General rules: formal/technical style; cite non-trivial claims; reference figures/tables in text.
+This project examines how integrated sensing and communication can help maintain MIMO-OFDM beam alignment as a target moves. 
+The chapter introduces the relevant background, defines the problem, and states the project objectives and scope.
 
 \section{Background}
 
-% Test abbreviations and symbols
-This project uses \gls{ga} and \gls{ml} techniques \cite{deb2002nsga}. We also implement \gls{rl} with \gls{api} integration. The \gls{cpu} and \gls{gpu} work together for processing.
+Integrated sensing and communication (ISAC) is a one of the key 6G technologies that enables a wireless system to use 
+shared signals, spectrum, and hardware to communicate and sense its surroundings. 
+Reusing the communication waveform for sensing can provide information about nearby targets while data is being transmitted, 
+although the system must balance the needs of both functions \cite{Liu2022ISAC,Wei2023Signals}. 
+MIMO-OFDM is a useful basis for this approach. Multiple antennas support directional transmission, while OFDM signals provide measurements that can reveal target range and motion \cite{Wu2022OFDM}.
+\\
+Directional beams can improve signal strength, particularly at high frequencies, but a narrow beam is sensitive to movement. 
+As a user or target changes position, the previously selected beam may no longer provide a strong link. 
+Conventional beam sweeping can find a better direction, but repeatedly testing candidate beams uses time and communication resources \cite{Kutty2016Beamforming}. 
+Research has therefore explored using radar measurements and learned motion patterns to predict suitable beams in advance \cite{Liu2022Learning,Demirhan2022Radar}. 
+Building on these ideas, this project studies a simulated MIMO-OFDM ISAC link and compares exhaustive beam sweeping with EKF, machine-learning, and hybrid motion-prediction approaches. 
 
-Research shows optimization methods are crucial in modern computing \cite{smith2020}. Following IEEE guidelines \cite{ieee2022author, ieee2021editorial}, we implement state-of-the-art algorithms.
 
-The learning rate \gls{symb:alpha} is crucial, and we use discount factor \gls{symb:gamma}. Standard deviation \gls{symb:sigma} helps measure variance with mean \gls{symb:mu}.
 
 \section{Problem Statement}
 
-\section{Objectives}
-Objevtives should be SMART: Specific, Measurable, Achievable, Relevant, Time-bound. List primary and secondary objectives clearly.
+In mobile MIMO-OFDM links, the direction of a moving user or target changes over time,
+causing a previously aligned narrow beam to lose strength.
+Conventional beam management periodically searches for a suitable beam.
+This search consumes transmission resources and can be too slow to keep up with rapid movement.
+The resulting beam misalignment can lower the received signal quality, increase data loss, or interrupt the link.
+The central problem is that of how to maintain reliable communication with a moving target without incurring excessive beam-search overhead.The beam that best serves a mobile user changes as its direction changes,
+but the system only observes the channel at discrete intervals. 
+By the time a new beam is found through measurement, the user may already have moved, making that selection outdated. 
+Searching more often can reduce this delay but takes time away from data transmission; searching less often risks prolonged misalignment. 
+The problem is determining how to keep beam decisions timely without excessive measurement overhead.
 
+\section{Objectives}
+\subsection{General objective}
+
+To design and evaluate a MIMO-OFDM integrated sensing and communication system that uses target-motion prediction to maintain reliable beam alignment for a moving target.
+
+\subsection{Specific objectives}
+\begin{enumerate}
+    \item Develop a simulation in which a shared MIMO-OFDM waveform supports data transmission and radar-based target sensing.
+    \item Estimate and predict the target's motion from range, direction, and velocity observations using exhaustive beam sweeping, an Extended Kalman Filter, machine learning, and a hybrid EKF-plus-ML approach.
+    \item Use predicted target direction and communication-link feedback to select beams for subsequent transmissions.
+    \item Compare the approaches in terms of target-sensing accuracy, beam-tracking overhead, SINR, packet loss, and link-drop rate.
+\end{enumerate}
 
 
 \section{Scope and Limitations}

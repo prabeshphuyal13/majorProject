@@ -1,6 +1,179 @@
-\chapter{SYSTEM ARCHITECTURE AND METHODOLOGY}
+\chapter{METHODOLOGY}
 
-Present overall system design, component interactions, and methods to achieve objectives.
-Enable readers to understand system structure before implementation details.
+% Present overall system design, component interactions, and methods to achieve objectives.
+% Enable readers to understand system structure before implementation details.
+% \textbf{Customize the sections below based on your project's nature (hardware, software, ML, etc.). and also include relevant diagrams. }
 
-\textbf{Customize the sections below based on your project's nature (hardware, software, ML, etc.). and also include relevant diagrams. }
+\section{System Architecture}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1.05\textwidth]{src/images/figures/system_architecture.jpeg}
+    \caption{Proposed System Architecture}\label{fig:system_architecture}
+\end{figure}
+
+Proposed system architecture consists of multiple interconnected components that work together to achieve the desired objectives.
+The architecture is designed to facilitate communication over MIMO-OFDM links, radar signal processing, target tracking, and adaptive beamforming.
+Proposed architecture categorizes system components into three main stages/subsystems based on their functional roles in  communication, sensing and state processing, and beam selection as illustrated in Figure~\ref{fig:system_architecture}.
+
+\subsection{MIMO-OFDM Link}
+The MIMO-OFDM link subsystem is responsible for establishing communication channels between the transmitter and receiver.
+It leverages multiple-input multiple-output (MIMO) technology combined with orthogonal frequency-division multiplexing (OFDM). 
+This subsystem handles tasks such as payload formation, signal modulation/demodulation, and data transmission.
+It consists of the following system components:
+
+    \subsubsection{Data Modulation \& OFDM processing:} 
+    Incoming data bits are first mapped onto complex constellation symbols using quadrature amplitude modulation (QAM). 
+    These symbols are placed across orthogonal subcarriers and transformed into a time-domain baseband signal through an inverse fast Fourier transform (IFFT). 
+    Finally, a cyclic prefix (CP) is added to the front of each OFDM symbol to prevent inter-symbol interference (ISI) and keep the subcarriers orthogonal despite multipath delay spread.
+
+    \subsubsection{MIMO beamforming and wireless channel:}
+    Beamforming applies spatial weights across the transmit antennas in Multiple-Input Multiple-Output (MIMO) systems to focus energy in the
+    selected direction. The wireless channel introduces path loss, delay, Doppler shifts, multipath
+    effects and noise. It produces a communication signal at the receiver and a reflected
+    echo at the sensing array.
+    
+    \subsubsection{Communication receiver and sensing echo reception:}
+    The communication receiver removes the cyclic prefix, transforms and equalizes the
+    symbols, and recovers the data. It also measures link quality. The sensing receiver
+    collects echoes across antennas and OFDM symbols, removes the prefix and organizes
+    the received data for radar processing. 
+
+\subsection{Target Sensing \& State Processing}
+This subsystem is responsible for processing the received radar echoes to give radar observations (range, velocity, and angle estimates of targets) and estimate/predict target position.
+It involves following components:
+
+   \subsubsection{Radar processing}
+    This component turns the received echo into measurements of range, angle and Doppler.
+    Fourier processing across subcarriers reveals delay information, while changes across
+    successive OFDM symbols reveal Doppler. The resulting range-Doppler representation
+    helps locate possible target returns.
+    Constant false alarm rate (CFAR) detection compares candidate peaks with a threshold based on the surrounding noise and clutter. 
+    Root-MUSIC uses the spatial information across the receive antennas to estimate the angle of a detected return.
+    Together, it provides the Target state estimation and prediction block a set of observations of where the target is and how
+    it is moving along the line of sight.
+
+   \subsubsection{Target state estimation and prediction}
+    This block uses observations over time to predict the next state of target. Then the state prediction is then used to select a suitable beam from the MIMO-OFDM beam codebook. 
+    The proposed project compares four approaches for target state estimation and prediction:
+
+    \begin{itemize}
+
+        \item \textbf{Exhaustive Beam Sweeping:} This beam searching technique uses current beam measurements to choose a beam. It searches all possible beams exhaustively to find best possible one. It does
+        not predict the target's motion. This is brute force method providing a reference baseline for the comparison.
+        
+        \item \textbf{Extended Kalman Filter (EKF):} EKF tracking propagates the target's kinematic state forward in time using a physical motion model (such as constant velocity or constant turn/acceleration) and nonlinear state-transition dynamics. 
+        It then corrects this prediction using noisy radar observations (range, angle, and Doppler) using nonlinear measurement equations and the Jacobian matrices. 
+        Uncertainty in target dynamics and sensing measurements is modeled through the process noise covariance ($Q$) and measurement noise covariance ($R$), and this enables smooth state estimation and next-step state prediction without requiring a training dataset.
+
+       \item \textbf{Machine Learning (ML):} The ML approach takes sliding windows of historical sensing observations to learn temporal motion patterns and predict future target states. 
+       Gated recurrent units (GRUs) and long short-term memory (LSTM) networks are well-suited candidates for this task 
+       because their gating mechanisms capture sequential dependencies across time steps while mitigating vanishing gradients during nonlinear target motion.
+ 
+       \item \textbf{Hybrid Prediction (EKF + ML):} The hybrid approach combines the physics-based state estimation capabilities of the Extended Kalman Filter (EKF) with the temporal learning capabilities of ML model (GRUs/LSTM).
+        The EKF predicts the target's next state using a kinematic motion model and historical radar measurements, while the ML learns and corrects the prediction residuals arising from motion-model mismatch, particularly during sudden turns, acceleration, and complex maneuvers. 
+        This approach aims to retain the interpretability and uncertainty estimation of the EKF while improving prediction accuracy. 
+
+    \end{itemize}
+ 
+\subsection{Predictive beam selection}
+It aims to proactively select the best beam for the next transmission based on predicted target state and past link performance. Suitable metrics and decision logic are used to optimize the beam selection process.
+
+    \subsubsection{Decision logic}
+    The decision block takes the predicted target state and recent performance feedback. It
+    considers communication metrices like SINR, packet loss and link drop rate when choosing a beam direction or index for the next slot. 
+    This allows link quality and motion information to influence the next choice.
+
+    \subsubsection{Beam computation}
+    The selected direction or index is mapped to steering weights for the transmit array.
+    These weights specify how the OFDM signal is applied across the antennas and are
+    returned to the MIMO beamforming block for the next transmission.
+    
+    \subsubsection{Link evaluation}
+    The link evaluation block checks the alignment and communication quality of the
+    computed beam. Its results return to decision logic as a feedback.
+    
+    \subsubsection{Performance feedback}
+    The feedback block collects communication metrics across time slots that describes the communication link quality. 
+    These measurements inform the next beam decision and support comparison of the baseline, EKF, ML and hybrid approaches. 
+ 
+\section{Description of Working Principle}
+
+\subsection{Shared signal and sensing}
+
+The system sends one MIMO-OFDM signal for both data communication and target sensing. 
+The communication receiver decodes the data, while the sensing receiver processes the signal reflected by the target. 
+OFDM helps estimate target distance and speed from changes in the received signal across subcarriers and successive symbols; 
+signals received at different antennas provide direction information. 
+This shared use of a waveform is a central ISAC principle \cite{Liu2022ISAC,Wei2023Signals,Wu2022OFDM}.
+
+\subsection{Target tracking and prediction}
+
+Radar processing detects target reflections and estimates their range, direction, and radial velocity. 
+These measurements are collected over time to estimate the target's movement.
+The project compares four methods; exhaustive beam sweeping, which selects from measured beam quality; 
+an Extended Kalman Filter (EKF), which predicts motion using a kinematic model; 
+machine-learning (ML) method, which learns movement patterns from recent observations; 
+and a hybrid EKF-plus-ML method, in which learning corrects errors in the filter's prediction. 
+Earlier studies show how sensing and learned motion patterns can support predictive beamforming \cite{Liu2022Learning,Demirhan2022Radar}. 
+This project compares the four methods in the same simulated system.
+
+\subsection{Beam selection and feedback}
+
+The predicted target direction guides selection of a beam from the MIMO codebook for the next transmission. 
+After transmission, link measurements such as SINR, packet loss, and link drops are fed back to inform the next beam choice. 
+This creates a repeating cycle: transmit, sense, estimate motion, select a beam, and evaluate link quality. 
+The architecture in Figure~\ref{fig:system_architecture} illustrates this cycle. 
+Its performance will be evaluated by comparing beam-tracking overhead and communication quality across the four methods.
+
+
+\subsection{Simulation and Evaluation}
+
+The simulation will test whether predicting the next beam reduces the time
+spent searching for a suitable beam without increasing packet loss or link drops.
+Following earlier studies of predictive beamforming and radar-aided beam
+selection \cite{Liu2022Learning,Demirhan2022Radar}, the evaluation will
+distinguish beam selection accuracy from the quality of the resulting link.
+
+\subsubsection{Simulation scenarios}
+The simulated target will first move in a straight line at constant speed.
+Further trials will introduce acceleration and turns to examine how quickly
+each method responds to changes in motion. Each trajectory will be repeated
+at different noise levels to separate the effect of uncertain radar measurements
+from that of changes in the target's path.
+
+\subsubsection{Comparison procedure}
+Exhaustive beam sweeping will serve as the baseline. It will test every beam
+in the codebook and select the one with the highest measured SINR.
+The EKF, ML and hybrid methods will instead use observations available up to
+the current time slot to predict the target's direction for the next slot.
+The ML and hybrid models will be tested on trajectories excluded from training
+and validation.
+
+All four methods will use the same antenna configuration, transmit power,
+beam codebook and channel conditions for each trial. The target will continue
+to move during a beam sweep, so the evaluation will account for the delay
+between measuring a beam and using it for data transmission.
+
+\subsubsection{Performance measures}
+The simulator will record the target's actual position and direction at each
+transmission. These values will serve as a reference for evaluating the
+following measures:
+\begin{itemize}
+    \item \textbf{Tracking accuracy:} The root mean square errors in predicted
+    position and direction will be reported for the three predictive methods.
+    Missed detections will be recorded separately.
+    \item \textbf{Beam alignment and overhead:} For each method, the evaluation
+    will report how often the selected beam provides the highest SINR at
+    transmission time and what fraction of the available time is spent
+    testing beams. The simulator will determine the best beam offline
+    without supplying this information to the controller.
+    \item \textbf{Communication quality:} The evaluation will compare received
+    SINR, the fraction of transmitted packets lost and the number of link
+    drops per unit time, using the same outage threshold for all methods.
+\end{itemize}
+
+Results will be averaged over repeated trials and reported separately for
+each motion and noise condition. Comparing packet loss against beam-search
+time will show when shorter searches preserve link reliability and when
+prediction errors outweigh the time saved.

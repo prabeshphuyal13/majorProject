@@ -2,15 +2,31 @@
 
 %  WRITING GUIDELINES FOR EXPECTED OUTCOME CHAPTER
 %  ====================================================
-The Expected Outcome chapter presents the anticipated results of your project and critically discusses
-them. This chapter outlines whether your system is expected to meet requirements, compares anticipated performance
-against objectives and baselines, and interprets potential findings. Expected outcomes should be presented objectively
-with appropriate visualizations, while discussion provides context and explanation. This chapter should be full of charts, tables, and figures illustrating your system's expected performance and behaviour.
+This proposed project aims to investigate and develop MIMO-OFDM linked Integrated Sensing and Communication (ISAC) system and predictive beam management for moving target. 
+The proposed system is primarily expected to devliver better beam alignment and improved end-to-end communication reliability in dynamic environments, particularly for scenarios involving moving targets. 
+\\Additionally, it aims to enhance the overall sensing accuracy and enable more efficient resource allocation in MIMO-OFDM based ISAC systems.
+Following are the more specific outcomes that are expected from the proposed system:
 
+\section{ Shared Sensing and Communication}
+The proposed architecture is intended to demonstrate seamless integration of sensing and communication functionalities of MIMO-OFDM link-based ISAC systems, 
+allowing the system to simultaneously perform target detection and data transmission. 
+This shared operation offers the potential to use radio and spectrum resourses more efficiently. 
+The proposed simulation can illustrate the dual function.
 
-%  LaTeX quick refs:
-\begin{itemize}
-    \item Always reference figures and tables in the text before they appear.
-    \item Use the cleveref package; write \verb|\cref{fig:label}| or \verb|\Cref{tab:label}| for automatic formatting (add \verb|\usepackage{cleveref}| to the preamble).
-    \item Keep captions descriptive and use unique labels per chapter (e.g., \texttt{fig:my-figure}, \texttt{tab:results}).
-\end{itemize}
+\section{Accurate Target Sensing}
+
+The proposed system is expected to achieve high accuracy in detecting and tracking moving targets. 
+By leveraging the integrated sensing capabilities of the MIMO-OFDM link, 
+the system can obtain precise information about the target's location, velocity, and trajectory. 
+Further, EKF and ML components can be utilized to estimate the state of moving target precisely.
+This improved sensing accuracy is crucial for enabling reliable predictive beam management and enhancing overall system performance.
+
+\section{Reduced Beam-Tracking Overhead}
+Traditional system search suitable beams for communication often involves exhaustive scanning across many beam directions, 
+which incurs significant overhead and latency. The proposed predictive beam management approach leverages sensing to anticipate the movement of targets and adjust the beam directions accordingly to substantially reduce the beam-tracking overhead.
+This predictive approach is compared with baseline beam search to evaluate the performance gains and overall system efficiency.
+
+\section{Communication Quality}
+After implementing predictive beam management and shared sensing-communication functionalities, 
+it is expected to reduce loss caused by beam misalignment and improve the overall communication quality. 
+The proposed system is expected to achieve significant improvement in maintaing stronger SINR, low packet loss and link drop rates, thereby enhancing the overall communication reliability.
