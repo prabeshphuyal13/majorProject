@@ -127,7 +127,7 @@ The architecture in Figure~\ref{fig:system_architecture} illustrates this cycle.
 Its performance will be evaluated by comparing beam-tracking overhead and communication quality across the four methods.
 
 
-\subsection{Simulation and Evaluation}
+\section{Simulation and Evaluation}
 
 The simulation will test whether predicting the next beam reduces the time
 spent searching for a suitable beam without increasing packet loss or link drops.
@@ -135,14 +135,14 @@ Following earlier studies of predictive beamforming and radar-aided beam
 selection \cite{Liu2022Learning,Demirhan2022Radar}, the evaluation will
 distinguish beam selection accuracy from the quality of the resulting link.
 
-\subsubsection{Simulation scenarios}
+\subsection{Simulation scenarios}
 The simulated target will first move in a straight line at constant speed.
 Further trials will introduce acceleration and turns to examine how quickly
 each method responds to changes in motion. Each trajectory will be repeated
 at different noise levels to separate the effect of uncertain radar measurements
 from that of changes in the target's path.
 
-\subsubsection{Comparison procedure}
+\subsection{Comparison procedure}
 Exhaustive beam sweeping will serve as the baseline. It will test every beam
 in the codebook and select the one with the highest measured SINR.
 The EKF, ML and hybrid methods will instead use observations available up to
@@ -155,7 +155,7 @@ beam codebook and channel conditions for each trial. The target will continue
 to move during a beam sweep, so the evaluation will account for the delay
 between measuring a beam and using it for data transmission.
 
-\subsubsection{Performance measures}
+\subsection{Performance measures}
 The simulator will record the target's actual position and direction at each
 transmission. These values will serve as a reference for evaluating the
 following measures:
